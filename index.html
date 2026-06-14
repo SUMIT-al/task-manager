@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Task Manager</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f4f7fc;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:20px;
+}
+
+.container{
+background:white;
+width:100%;
+max-width:450px;
+padding:25px;
+border-radius:15px;
+box-shadow:0 5px 15px rgba(0,0,0,0.15);
+}
+
+h2{
+text-align:center;
+margin-bottom:20px;
+color:#333;
+}
+
+input{
+width:100%;
+padding:12px;
+margin:8px 0;
+border:1px solid #ccc;
+border-radius:8px;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+background:#2563eb;
+color:white;
+border:none;
+border-radius:8px;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+opacity:0.9;
+}
+
+.link{
+text-align:center;
+margin-top:10px;
+cursor:pointer;
+color:#2563eb;
+}
+
+.hidden{
+display:none;
+}
+
+.task-box{
+margin-top:20px;
+}
+
+.task-item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:10px;
+background:#eef2ff;
+margin-top:10px;
+border-radius:8px;
+}
+
+.completed{
+text-decoration:line-through;
+color:gray;
+}
+
+.actions button{
+width:auto;
+padding:5px 10px;
+margin-left:5px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div id="signupSection">
+<h2>Sign Up</h2>
+
+<input type="text" id="signupUser" placeholder="Username">
+<input type="password" id="signupPass" placeholder="Password">
+
+<button onclick="signup()">Sign Up</button>
+
+<div class="link" onclick="showLogin()">
+Already have an account? Login
+</div>
+</div>
+
+<div id="loginSection" class="hidden">
+<h2>Login</h2>
+
+<input type="text" id="loginUser" placeholder="Username">
+<input type="password" id="loginPass" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<div class="link" onclick="showSignup()">
+Create Account
+</div>
+</div>
+
+<div id="taskSection" class="hidden">
+
+<h2>Task Manager</h2>
+
+<button onclick="logout()">Logout</button>
+
+<div class="task-box">
+<input type="text" id="taskInput" placeholder="Enter Task">
+<button onclick="addTask()">Add Task</button>
+
+<div id="taskList"></div>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function showLogin(){
+document.getElementById("signupSection").classList.add("hidden");
+document.getElementById("loginSection").classList.remove("hidden");
+}
+
+function showSignup(){
+document.getElementById("loginSection").classList.add("hidden");
+document.getElementById("signupSection").classList.remove("hidden");
+}
+
+function signup(){
+
+let user=document.getElementById("signupUser").value;
+let pass=document.getElementById("signupPass").value;
+
+if(user==="" || pass===""){
+alert("Fill all fields");
+return;
+}
+
+localStorage.setItem("user",user);
+localStorage.setItem("pass",pass);
+
+alert("Signup Successful");
+
+showLogin();
+}
+
+function login(){
+
+let user=document.getElementById("loginUser").value;
+let pass=document.getElementById("loginPass").value;
+
+if(
+user===localStorage.getItem("user") &&
+pass===localStorage.getItem("pass")
+){
+document.getElementById("loginSection").classList.add("hidden");
+document.getElementById("taskSection").classList.remove("hidden");
+
+loadTasks();
+}
+else{
+alert("Invalid Credentials");
+}
+}
+
+function logout(){
+location.reload();
+}
+
+function addTask(){
+
+let task=document.getElementById("taskInput").value;
+
+if(task===""){
+alert("Enter Task");
+return;
+}
+
+let tasks=JSON.parse(localStorage.getItem("tasks"))||[];
+
+tasks.push({
+text:task,
+done:false
+});
+
+localStorage.setItem("tasks",JSON.stringify(tasks));
+
+document.getElementById("taskInput").value="";
+
+loadTasks();
+}
+
+function loadTasks(){
+
+let tasks=JSON.parse(localStorage.getItem("tasks"))||[];
+
+let taskList=document.getElementById("taskList");
+
+taskList.innerHTML="";
+
+tasks.forEach((task,index)=>{
+
+taskList.innerHTML+=`
+<div class="task-item">
+<span class="${task.done ? 'completed':''}">
+${task.text}
+</span>
+
+<div class="actions">
+<button onclick="completeTask(${index})">✓</button>
+<button onclick="deleteTask(${index})">🗑</button>
+</div>
+</div>
+`;
+
+});
+}
+
+function completeTask(index){
+
+let tasks=JSON.parse(localStorage.getItem("tasks"));
+
+tasks[index].done=!tasks[index].done;
+
+localStorage.setItem("tasks",JSON.stringify(tasks));
+
+loadTasks();
+}
+
+function deleteTask(index){
+
+let tasks=JSON.parse(localStorage.getItem("tasks"));
+
+tasks.splice(index,1);
+
+localStorage.setItem("tasks",JSON.stringify(tasks));
+
+loadTasks();
+}
+
+</script>
+
+</body>
+</html>
